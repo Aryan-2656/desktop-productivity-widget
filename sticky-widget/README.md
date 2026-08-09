@@ -17,8 +17,22 @@ A tiny sticky note that lives on your desktop.
 
 ## Get the app
 
+### Option A: Download (easiest, no Python needed)
+
+Grab the latest `StickyTasks.exe` from the [Releases page](https://github.com/Aryan-2656/desktop-productivity-widget/releases/latest)
+and double-click it — that's the whole install. It behaves like any
+other Windows app: shows up in the taskbar with its own icon, and
+closing it just hides it to the system tray.
+
+Want a Desktop/Start Menu shortcut instead of launching the `.exe`
+directly each time? Clone this repo, drop the downloaded `.exe` into
+`sticky-widget\dist\`, and run `install_shortcut.bat` — see Option B
+below for what that script does.
+
+### Option B: Build it yourself from source
+
 You need Python installed to *build* Sticky Tasks, but not to *use* it —
-once it's built, the result is a normal standalone Windows app.
+once it's built, the result is the same standalone `.exe` as Option A.
 
 1. **Build it** (one time):
    ```bash
@@ -33,10 +47,6 @@ once it's built, the result is a normal standalone Windows app.
    ```
    Adds a "Sticky Tasks" shortcut to your Desktop and Start Menu, with
    its icon, pointing at the `.exe` you just built.
-
-That's it — from then on it behaves like any other installed app: launch
-it from the Desktop or Start Menu, it shows up in the taskbar with its
-own icon, and closing it just hides it to the system tray.
 
 You can move the whole `sticky-widget` folder anywhere first (a Program
 Files-style location, another drive, etc.) — just build and install the
