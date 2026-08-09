@@ -2,53 +2,14 @@
 tray.py – System tray icon for Sticky Tasks.
 
 Responsibilities:
-  - Create a QSystemTrayIcon with a programmatically-drawn icon.
+  - Create a QSystemTrayIcon using the shared app icon (see icon.py).
   - Provide a context menu with: Show/Hide, Quit.
   - Emit signals so main.py can wire up show/hide/quit actions.
-
-The icon is drawn with Qt's QPainter — a rounded square in the `bg` color
-with the letter "S" in the `accent` color. No external image files needed.
 """
 
-from PySide6.QtCore import QRect, Qt
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
-
-# ── Color tokens (imported from ui.py values — duplicated here to avoid
-#    circular imports; ui.py is the single source of truth for the UI layer)
-_BG = "#1e1e2e"
-_ACCENT = "#cba6f7"
-
-
-def _make_tray_icon() -> QIcon:
-    """
-    Draw a 64×64 tray icon in code:
-      - Rounded square filled with `bg` color.
-      - Letter "S" centered in `accent` color.
-
-    Returns a QIcon ready to hand to QSystemTrayIcon.
-    """
-    size = 64
-    pixmap = QPixmap(size, size)
-    pixmap.fill(Qt.transparent)  # start with a transparent canvas
-
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.Antialiasing)
-
-    # Draw the rounded-square background
-    painter.setBrush(QColor(_BG))
-    painter.setPen(Qt.NoPen)
-    painter.drawRoundedRect(QRect(2, 2, size - 4, size - 4), 14, 14)
-
-    # Draw the "S" glyph in accent color
-    painter.setPen(QColor(_ACCENT))
-    font = QFont("Segoe UI", 32, QFont.Weight.Bold)
-    painter.setFont(font)
-    painter.drawText(QRect(0, 0, size, size), Qt.AlignCenter, "S")
-
-    painter.end()
-    return QIcon(pixmap)
+from icon import make_icon
 
 
 class TrayIcon(QSystemTrayIcon):
@@ -64,7 +25,7 @@ class TrayIcon(QSystemTrayIcon):
     """
 
     def __init__(self, window, parent=None):
-        super().__init__(_make_tray_icon(), parent)
+        super().__init__(make_icon(), parent)
 
         self._window = window
 
@@ -96,13 +57,21 @@ class TrayIcon(QSystemTrayIcon):
             self._toggle_action.setText("Show")
         else:
             self._window.show()
-            self._window.raise_()     # bring it to the front
-            self._window.activateWindow()
+            self._window.raise_()         # ensure it's on top
+            self._window.activateWindow() # give it keyboard focus
             self._toggle_action.setText("Hide")
 
     def _on_activated(self, reason):
-        """Double-click on tray icon toggles visibility."""
-        if reason == QSystemTrayIcon.ActivationReason.DoubleClick:
+        """Single-click OR double-click on the tray icon toggles visibility.
+
+        On Windows, single-click (Trigger) is the conventional behaviour
+        for tray notification icons.  Double-click (DoubleClick) is kept
+        as a fallback for power users.
+        """
+        if reason in (
+            QSystemTrayIcon.ActivationReason.Trigger,
+            QSystemTrayIcon.ActivationReason.DoubleClick,
+        ):
             self._toggle_window()
 
     def _quit_app(self):

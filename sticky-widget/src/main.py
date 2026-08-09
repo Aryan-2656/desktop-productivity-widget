@@ -12,11 +12,23 @@ Run with:
 """
 
 import sys
+from pathlib import Path
 
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from ui import StickyWindow
 from tray import TrayIcon
+
+
+def _app_icon_path() -> Path:
+    """
+    Resolve assets/icon.ico both when running from source (`python
+    src/main.py`) and from a PyInstaller --onefile build, where bundled
+    data is unpacked to a temp dir referenced by sys._MEIPASS.
+    """
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+    return base / "assets" / "icon.ico"
 
 
 def main():
@@ -28,8 +40,13 @@ def main():
     # we hide to the tray instead of quitting.
     app.setQuitOnLastWindowClosed(False)
 
+    # App-wide icon: shows in the taskbar, Alt+Tab, and window title bar.
+    app_icon = QIcon(str(_app_icon_path()))
+    app.setWindowIcon(app_icon)
+
     # Create the main window
     window = StickyWindow()
+    window.setWindowIcon(app_icon)
     window.show()
 
     # Create the system tray icon and link it to the window

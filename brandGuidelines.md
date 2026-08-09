@@ -20,20 +20,27 @@ improvising per-component.
 Define these once (e.g. as constants at the top of the stylesheet file) and
 reference them everywhere — never hardcode a hex value inline in a widget.
 
+Palette matches VS Code's "Dark Modern" theme.
+
 | Token | Hex | Use |
 |---|---|---|
-| `bg` | `#1e1e2e` | window/card background |
-| `surface` | `#313244` | input fields, hover states |
-| `border` | `#45475a` | input borders, dividers |
-| `accent` | `#cba6f7` | primary buttons, focus states |
-| `accent-hover` | `#b794f4` | accent hover state |
-| `text-primary` | `#cdd6f4` | body text, titles |
-| `text-muted` | `#6c7086` | completed tasks, secondary labels |
-| `success` | `#a6e3a1` | checked/complete state |
-| `danger` | `#f38ba8` | delete/close hover state |
+| `bg` | `#1e1e1e` | window/card background |
+| `surface` | `#2a2d2e` | input fields, hover states |
+| `border` | `#3c3c3c` | input borders, dividers |
+| `accent` | `#0078d4` | primary buttons, focus states, checkbox tick |
+| `accent-hover` | `#026ec1` | accent hover state |
+| `text-primary` | `#cccccc` | body text, titles |
+| `text-muted` | `#9d9d9d` | completed tasks, secondary labels |
+| `danger` | `#f14c4c` | delete/close hover state |
 
 Keep contrast between `text-primary` and `bg` high enough to stay readable
 (this pairing already passes WCAG AA for normal text).
+
+**Checkboxes don't fill solid on completion.** The box stays outlined
+(`border`, or `accent` when checked/hovered); completing a task draws an
+`accent`-colored tick inside it instead of filling the box with a color.
+This matches how VS Code's own checkboxes read, and keeps "done" legible
+without introducing a semantic color the rest of the UI doesn't use.
 
 ## Typography
 - **Font family:** system default — Segoe UI on Windows.
